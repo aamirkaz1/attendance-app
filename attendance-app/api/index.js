@@ -4,7 +4,7 @@ const fetch = require('node-fetch');
 module.exports = async (req, res) => {
   
   // 1. Your Google Script URL (Keep this safe on the server)
-  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/library/d/1vUiicwz7eLkSQAV2mWIBaz4qZsrUiORkw9pWmntMM_ExrMX4veBWceKP/19";
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7A_7pqmscBkZco_5rpeX-8fE33jOFU0oLN6j3hHS3z1cjPq0Zn5VN3dSlebRUMzIg5Q/exec";
 
   // 2. Get data from the frontend (Student Name, Roll, etc.)
   const queryParams = new URLSearchParams(req.query).toString();
@@ -21,4 +21,5 @@ module.exports = async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to connect to Google", details: error.message });
   }
+
 };
