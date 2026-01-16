@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    /* CSS Styles */
+    body { font-family: 'Poppins', sans-serif; background: #f0f2f5; margin: 0; padding: 20px; color: #333; }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1, h2 { text-align: center; color: #444; }
+    .hidden { display: none !important; }
+    .login-wrapper { display: flex; justify-content: center; gap: 20px; margin-top: 50px; flex-wrap: wrap; }
+    .login-box { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 250px; text-align: center; cursor: pointer; transition: transform 0.2s; }
+    .login-box:hover { transform: translateY(-5px); }
+    .login-icon { font-size: 40px; margin-bottom: 10px; }
+    input { width: 90%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
+    .btn { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 10px; font-size: 16px; }
+    .btn-red { background: #dc3545; }
+    .btn-green { background: #28a745; width: auto; padding: 5px 10px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px; }
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center; }
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; margin-top: 20px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #007bff; color: white; }
+    #loader { text-align: center; margin-top: 20px; font-size: 18px; color: #666; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div id="view-landing">
+    <h1>Attendance Portal</h1>
+    <div class="login-wrapper">
+      <div class="login-box" onclick="nav('view-student-login')"><div class="login-icon">👨‍🎓</div><h3>Student</h3></div>
+      <div class="login-box" onclick="nav('view-teacher-login')"><div class="login-icon">👨‍🏫</div><h3>Teacher</h3></div>
+    </div>
+  </div>
+
+  <div id="view-student-login" class="hidden">
+    <h2>Student Login</h2>
+    <div style="max-width: 400px; margin: 0 auto; text-align: center;">
+      <input type="text" id="s-name" placeholder="Enter Name">
+      <input type="text" id="s-roll" placeholder="Enter Roll Number">
+      <button class="btn" onclick="apiLoginStudent()">View Attendance</button>
+      <button class="btn btn-red" onclick="nav('view-landing')">Back</button>
+    </div>
+  </div>
+
+  <div id="view-teacher-login" class="hidden">
+    <h2>Teacher Login</h2>
+    <div style="max-width: 400px; margin: 0 auto; text-align: center;">
+      <input type="email" id="t-email" placeholder="Enter Email">
+      <input type="password" id="t-pass" placeholder="Enter Password">
+      <button class="btn" onclick="apiLoginTeacher()">Manage</button>
+      <button class="btn btn-red" onclick="nav('view-landing')">Back</button>
+    </div>
+  </div>
+
+  <div id="view-student-dash" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 id="s-welcome">Welcome</h2><button class="btn btn-red" style="width:auto;" onclick="logout()">Logout</button>
+    </div>
+    <div id="s-cards" class="cards-grid"></div>
+  </div>
+
+  <div id="view-teacher-dash" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 id="t-welcome">Faculty Dashboard</h2><button class="btn btn-red" style="width:auto;" onclick="logout()">Logout</button>
+    </div>
+    <input type="text" id="search" onkeyup="filterRows()" placeholder="Search Name..." style="margin-top:20px;">
+    <table id="t-table">
+      <thead><tr><th>Roll</th><th>Name</th><th>Attended</th><th>Total</th><th>%</th><th>Action</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div id="loader" class="hidden">Loading...</div>
+</div>
+
+<script>
+  // === THIS NOW POINTS TO YOUR OWN SERVER ===
+  const SERVER_URL = "/api"; 
+  // ==========================================
+
+  let currentTeacherSubject = "";
+  function nav(viewId) { document.querySelectorAll('div[id^="view-"]').forEach(el => el.classList.add('hidden')); document.getElementById(viewId).classList.remove('hidden'); }
+  function logout() { nav('view-landing'); }
+  function showLoader(show) { document.getElementById('loader').classList.toggle('hidden', !show); }
+
+  async function apiCall(params) {
+    showLoader(true);
+    const qs = new URLSearchParams(params).toString();
+    try {
+      // Call your OWN server (relative path /api)
+      const res = await fetch(SERVER_URL + "?" + qs);
+      const data = await res.json();
+      showLoader(false); return data;
+    } catch (e) { showLoader(false); alert("Connection Failed: " + e.message); return { error: true }; }
+  }
+
+  // --- Logic remains same as before ---
+  async function apiLoginStudent() {
+    const name = document.getElementById('s-name').value;
+    const roll = document.getElementById('s-roll').value;
+    if(!name || !roll) return alert("Fill details");
+    const res = await apiCall({ action: "studentLogin", name: name, roll: roll });
+    if (res.error) return alert(res.error);
+    if (res.success) {
+      document.getElementById('s-welcome').innerText = "Welcome, " + res.studentName;
+      const container = document.getElementById('s-cards'); container.innerHTML = "";
+      if(res.subjects.length === 0) container.innerHTML = "<p>No classes yet.</p>";
+      res.subjects.forEach(sub => {
+        const color = sub.percent >= 75 ? '#28a745' : (sub.percent >= 60 ? '#ffc107' : '#dc3545');
+        container.innerHTML += `<div class="card" style="border-top: 5px solid ${color}"><div class="subject-title">${sub.subject}</div><div style="font-size:14px; color:#666;">${sub.teacher}</div><h1 style="color:${color}; margin:10px 0;">${sub.percent}%</h1><div>${sub.attended} / ${sub.total}</div></div>`;
+      });
+      nav('view-student-dash');
+    }
+  }
+
+  async function apiLoginTeacher() {
+    const email = document.getElementById('t-email').value;
+    const pass = document.getElementById('t-pass').value;
+    if(!email || !pass) return alert("Fill details");
+    const res = await apiCall({ action: "teacherLogin", email: email, pass: pass });
+    if (res.error) return alert(res.error);
+    if (res.success) {
+      currentTeacherSubject = res.subject;
+      document.getElementById('t-welcome').innerText = `Faculty: ${res.name} (${res.subject})`;
+      loadTeacherTable(res.subject);
+    }
+  }
+
+  async function loadTeacherTable(subject) {
+    const res = await apiCall({ action: "getTeacherData", subject: subject });
+    const tbody = document.querySelector('#t-table tbody'); tbody.innerHTML = "";
+    res.forEach(s => {
+      tbody.innerHTML += `<tr class="t-row"><td>${s.roll}</td><td>${s.name}</td><td id="att-${s.roll}">${s.attended}</td><td>${s.total}</td><td>${s.percent}%</td><td><button class="btn btn-green" onclick="modAtt('${s.roll}', 'plus')">+</button><button class="btn btn-red" style="width:auto; padding:5px 10px;" onclick="modAtt('${s.roll}', 'minus')">-</button></td></tr>`;
+    });
+    nav('view-teacher-dash');
+  }
+
+  async function modAtt(roll, act) {
+    const res = await apiCall({ action: "modifyAttendance", roll: roll, subject: currentTeacherSubject, act: act });
+    if(res.success) document.getElementById('att-' + roll).innerText = res.newVal;
+  }
+  function filterRows() {
+    const term = document.getElementById('search').value.toLowerCase();
+    document.querySelectorAll('.t-row').forEach(row => { row.style.display = row.innerText.toLowerCase().includes(term) ? '' : 'none'; });
+  }
+</script>
+</body>
+</html>
