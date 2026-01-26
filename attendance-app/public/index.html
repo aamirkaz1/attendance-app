@@ -3,150 +3,288 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Attendance Portal</title>
+  <title>Attendance System</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
   <style>
     /* CSS Styles */
     body { font-family: 'Poppins', sans-serif; background: #f0f2f5; margin: 0; padding: 20px; color: #333; }
-    .container { max-width: 900px; margin: 0 auto; }
-    h1, h2 { text-align: center; color: #444; }
+    .container { max-width: 1200px; margin: 0 auto; }
     .hidden { display: none !important; }
-    .login-wrapper { display: flex; justify-content: center; gap: 20px; margin-top: 50px; flex-wrap: wrap; }
-    .login-box { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 250px; text-align: center; cursor: pointer; transition: transform 0.2s; }
-    .login-box:hover { transform: translateY(-5px); }
-    .login-icon { font-size: 40px; margin-bottom: 10px; }
-    input { width: 90%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
-    .btn { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 10px; font-size: 16px; }
+    
+    /* Login */
+    .login-wrapper { display: flex; justify-content: center; gap: 20px; margin-top: 50px; }
+    .login-box { background: white; padding: 30px; border-radius: 10px; width: 250px; text-align: center; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    .login-box:hover { transform: translateY(-5px); transition: 0.3s; }
+    
+    /* Inputs */
+    input { width: 90%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; }
+    .btn { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 10px; }
     .btn-red { background: #dc3545; }
-    .btn-green { background: #28a745; width: auto; padding: 5px 10px; }
+    .btn-green { background: #28a745; }
+    .btn-save { background: #28a745; width: auto; margin-left: 10px; }
+
+    /* Cards */
     .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px; }
-    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center; }
-    table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; margin-top: 20px; }
-    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
-    th { background: #007bff; color: white; }
-    #loader { text-align: center; margin-top: 20px; font-size: 18px; color: #666; }
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center; cursor: pointer; transition: 0.2s; }
+    .card:hover { transform: scale(1.02); border: 2px solid #007bff; }
+
+    /* Tables */
+    .table-wrapper { overflow-x: auto; background: white; border-radius: 10px; padding: 10px; margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; min-width: 800px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; white-space: nowrap; }
+    th { background: #007bff; color: white; position: sticky; left: 0; }
+    
+    /* Status Buttons */
+    .status-btn { padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; }
+    .status-p { background: #28a745; }
+    .status-a { background: #dc3545; }
+    .status-btn:active { transform: scale(0.95); }
+
+    /* Modal */
+    .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+    .modal-content { background: white; width: 90%; max-width: 1000px; max-height: 90vh; overflow-y: auto; padding: 20px; border-radius: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .modal-full { grid-column: 1 / -1; }
+    @media (max-width: 768px) { .modal-content { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
+
 <div class="container">
+  
   <div id="view-landing">
-    <h1>Attendance Portal</h1>
+    <h1 style="text-align:center;">Attendance Portal</h1>
     <div class="login-wrapper">
-      <div class="login-box" onclick="nav('view-student-login')"><div class="login-icon">👨‍🎓</div><h3>Student</h3></div>
-      <div class="login-box" onclick="nav('view-teacher-login')"><div class="login-icon">👨‍🏫</div><h3>Teacher</h3></div>
+      <div class="login-box" onclick="nav('view-student-login')"><h3>Student</h3></div>
+      <div class="login-box" onclick="nav('view-teacher-login')"><h3>Teacher</h3></div>
     </div>
   </div>
 
   <div id="view-student-login" class="hidden">
-    <h2>Student Login</h2>
-    <div style="max-width: 400px; margin: 0 auto; text-align: center;">
-      <input type="text" id="s-name" placeholder="Enter Name">
-      <input type="text" id="s-roll" placeholder="Enter Roll Number">
-      <button class="btn" onclick="apiLoginStudent()">View Attendance</button>
+    <h2 style="text-align:center;">Student Login</h2>
+    <div style="max-width:400px; margin:auto; text-align:center;">
+      <input type="text" id="s-name" placeholder="Name">
+      <input type="text" id="s-roll" placeholder="Roll Number">
+      <button class="btn" onclick="apiLoginStudent()">Login</button>
       <button class="btn btn-red" onclick="nav('view-landing')">Back</button>
     </div>
   </div>
 
   <div id="view-teacher-login" class="hidden">
-    <h2>Teacher Login</h2>
-    <div style="max-width: 400px; margin: 0 auto; text-align: center;">
-      <input type="email" id="t-email" placeholder="Enter Email">
-      <input type="password" id="t-pass" placeholder="Enter Password">
-      <button class="btn" onclick="apiLoginTeacher()">Manage</button>
+    <h2 style="text-align:center;">Teacher Login</h2>
+    <div style="max-width:400px; margin:auto; text-align:center;">
+      <input type="email" id="t-email" placeholder="Email">
+      <input type="password" id="t-pass" placeholder="Password">
+      <button class="btn" onclick="apiLoginTeacher()">Login</button>
       <button class="btn btn-red" onclick="nav('view-landing')">Back</button>
     </div>
   </div>
 
   <div id="view-student-dash" class="hidden">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2 id="s-welcome">Welcome</h2><button class="btn btn-red" style="width:auto;" onclick="logout()">Logout</button>
+      <h2 id="s-welcome">Welcome</h2>
+      <button class="btn btn-red" style="width:auto;" onclick="logout()">Logout</button>
     </div>
     <div id="s-cards" class="cards-grid"></div>
   </div>
 
   <div id="view-teacher-dash" class="hidden">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2 id="t-welcome">Faculty Dashboard</h2><button class="btn btn-red" style="width:auto;" onclick="logout()">Logout</button>
+      <h2 id="t-welcome">Faculty Dashboard</h2>
+      <div>
+        <button class="btn btn-save" onclick="loadTeacherTable()">Refresh Data</button>
+        <button class="btn btn-red" style="width:auto;" onclick="logout()">Logout</button>
+      </div>
     </div>
-    <input type="text" id="search" onkeyup="filterRows()" placeholder="Search Name..." style="margin-top:20px;">
-    <table id="t-table">
-      <thead><tr><th>Roll</th><th>Name</th><th>Attended</th><th>Total</th><th>%</th><th>Action</th></tr></thead>
-      <tbody></tbody>
-    </table>
+    <div class="table-wrapper">
+      <table id="t-table">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
   </div>
-  <div id="loader" class="hidden">Loading...</div>
+
+  <div id="modal-details" class="hidden modal">
+    <div class="modal-content">
+      <div class="modal-full" style="display:flex; justify-content:space-between;">
+        <h2 id="m-subject">Subject Details</h2>
+        <button class="btn btn-red" style="width:auto;" onclick="closeModal()">Close</button>
+      </div>
+      
+      <div>
+        <canvas id="attChart"></canvas>
+      </div>
+
+      <div style="max-height: 300px; overflow-y: auto;">
+        <table id="m-table">
+          <thead><tr><th>Date</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
-  // === THIS NOW POINTS TO YOUR OWN SERVER ===
   const SERVER_URL = "/api"; 
-  // ==========================================
+  let currentUser = {}; 
+  let attChartInstance = null;
 
-  let currentTeacherSubject = "";
-  function nav(viewId) { document.querySelectorAll('div[id^="view-"]').forEach(el => el.classList.add('hidden')); document.getElementById(viewId).classList.remove('hidden'); }
-  function logout() { nav('view-landing'); }
-  function showLoader(show) { document.getElementById('loader').classList.toggle('hidden', !show); }
+  function nav(viewId) {
+    document.querySelectorAll('div[id^="view-"]').forEach(el => el.classList.add('hidden'));
+    document.getElementById(viewId).classList.remove('hidden');
+  }
+  
+  function logout() { location.reload(); }
+  function closeModal() { document.getElementById('modal-details').classList.add('hidden'); }
 
   async function apiCall(params) {
-    showLoader(true);
     const qs = new URLSearchParams(params).toString();
-    try {
-      // Call your OWN server (relative path /api)
-      const res = await fetch(SERVER_URL + "?" + qs);
-      const data = await res.json();
-      showLoader(false); return data;
-    } catch (e) { showLoader(false); alert("Connection Failed: " + e.message); return { error: true }; }
+    const res = await fetch(SERVER_URL + "?" + qs);
+    return await res.json();
   }
 
-  // --- Logic remains same as before ---
+  // --- STUDENT LOGIC ---
   async function apiLoginStudent() {
     const name = document.getElementById('s-name').value;
     const roll = document.getElementById('s-roll').value;
-    if(!name || !roll) return alert("Fill details");
-    const res = await apiCall({ action: "studentLogin", name: name, roll: roll });
-    if (res.error) return alert(res.error);
+    const res = await apiCall({ action: "studentLogin", name, roll });
+    
     if (res.success) {
-      document.getElementById('s-welcome').innerText = "Welcome, " + res.studentName;
-      const container = document.getElementById('s-cards'); container.innerHTML = "";
-      if(res.subjects.length === 0) container.innerHTML = "<p>No classes yet.</p>";
+      currentUser = { name, roll };
+      document.getElementById('s-welcome').innerText = "Welcome, " + name;
+      const container = document.getElementById('s-cards');
+      container.innerHTML = "";
+      
       res.subjects.forEach(sub => {
-        const color = sub.percent >= 75 ? '#28a745' : (sub.percent >= 60 ? '#ffc107' : '#dc3545');
-        container.innerHTML += `<div class="card" style="border-top: 5px solid ${color}"><div class="subject-title">${sub.subject}</div><div style="font-size:14px; color:#666;">${sub.teacher}</div><h1 style="color:${color}; margin:10px 0;">${sub.percent}%</h1><div>${sub.attended} / ${sub.total}</div></div>`;
+        container.innerHTML += `
+          <div class="card" onclick="openStudentDetails('${sub.teacher}', '${sub.subject}')">
+            <h3>${sub.subject}</h3>
+            <p>${sub.teacher}</p>
+            <h1 style="color:${getColor(sub.percent)}">${sub.percent}%</h1>
+            <p>${sub.attended} / ${sub.total}</p>
+          </div>`;
       });
       nav('view-student-dash');
-    }
+    } else { alert("Login Failed"); }
   }
 
+  function getColor(p) { return p >= 75 ? '#28a745' : (p >= 60 ? '#ffc107' : '#dc3545'); }
+
+  async function openStudentDetails(teacherName, subject) {
+    document.getElementById('modal-details').classList.remove('hidden');
+    document.getElementById('m-subject').innerText = subject + " History";
+    
+    const res = await apiCall({ action: "getStudentSubjectDetails", roll: currentUser.roll, teacherName });
+    
+    // 1. Render Table
+    const tbody = document.querySelector('#m-table tbody');
+    tbody.innerHTML = "";
+    let labels = [];
+    let dataPoints = [];
+    let runningTotal = 0;
+    
+    res.history.forEach((h, index) => {
+      const color = h.status == 'P' ? 'green' : 'red';
+      tbody.innerHTML += `<tr><td>${h.date}</td><td style="color:${color}; font-weight:bold;">${h.status}</td></tr>`;
+      
+      // Data for Graph
+      labels.push(h.date.split('_')[1]); // Show only date part
+      if(h.status == 'P') runningTotal++;
+      dataPoints.push(runningTotal);
+    });
+
+    // 2. Render Graph
+    if(attChartInstance) attChartInstance.destroy();
+    const ctx = document.getElementById('attChart').getContext('2d');
+    attChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Cumulative Attendance',
+          data: dataPoints,
+          borderColor: '#007bff',
+          tension: 0.1,
+          fill: true,
+          backgroundColor: 'rgba(0,123,255,0.1)'
+        }]
+      }
+    });
+  }
+
+  // --- TEACHER LOGIC ---
   async function apiLoginTeacher() {
     const email = document.getElementById('t-email').value;
     const pass = document.getElementById('t-pass').value;
-    if(!email || !pass) return alert("Fill details");
-    const res = await apiCall({ action: "teacherLogin", email: email, pass: pass });
-    if (res.error) return alert(res.error);
+    const res = await apiCall({ action: "teacherLogin", email, pass });
+    
     if (res.success) {
-      currentTeacherSubject = res.subject;
+      currentUser = res; // Stores name and subject
       document.getElementById('t-welcome').innerText = `Faculty: ${res.name} (${res.subject})`;
-      loadTeacherTable(res.subject);
+      loadTeacherTable();
+      nav('view-teacher-dash');
+    } else { alert("Invalid Credentials"); }
+  }
+
+  async function loadTeacherTable() {
+    const res = await apiCall({ action: "getTeacherSheet", teacherName: currentUser.name });
+    
+    const thead = document.querySelector('#t-table thead');
+    const tbody = document.querySelector('#t-table tbody');
+    
+    // Build Headers
+    let headerHTML = "<tr>";
+    res.data[0].forEach(h => headerHTML += `<th>${h}</th>`);
+    headerHTML += "</tr>";
+    thead.innerHTML = headerHTML;
+    
+    // Build Rows
+    tbody.innerHTML = "";
+    // Start from index 1 (skip header)
+    for(let i=1; i<res.data.length; i++) {
+      let row = res.data[i];
+      let rowHTML = "<tr>";
+      
+      row.forEach((cell, colIndex) => {
+        // First 5 cols are static info (Roll, Name, Tot, Att, %). Just text.
+        if (colIndex < 5) {
+          rowHTML += `<td>${cell}</td>`;
+        } else {
+          // Dynamic Lecture Columns: Show Buttons
+          let btnClass = cell == 'P' ? 'status-p' : 'status-a';
+          rowHTML += `<td>
+            <button class="status-btn ${btnClass}" 
+              onclick="toggleAtt(this, '${row[0]}', ${colIndex})">
+              ${cell}
+            </button>
+          </td>`;
+        }
+      });
+      rowHTML += "</tr>";
+      tbody.innerHTML += rowHTML;
     }
   }
 
-  async function loadTeacherTable(subject) {
-    const res = await apiCall({ action: "getTeacherData", subject: subject });
-    const tbody = document.querySelector('#t-table tbody'); tbody.innerHTML = "";
-    res.forEach(s => {
-      tbody.innerHTML += `<tr class="t-row"><td>${s.roll}</td><td>${s.name}</td><td id="att-${s.roll}">${s.attended}</td><td>${s.total}</td><td>${s.percent}%</td><td><button class="btn btn-green" onclick="modAtt('${s.roll}', 'plus')">+</button><button class="btn btn-red" style="width:auto; padding:5px 10px;" onclick="modAtt('${s.roll}', 'minus')">-</button></td></tr>`;
+  async function toggleAtt(btn, roll, colIndex) {
+    let currentStatus = btn.innerText;
+    let newStatus = currentStatus == 'P' ? 'A' : 'P';
+    
+    // Optimistic UI Update (Change color instantly)
+    btn.innerText = newStatus;
+    btn.className = `status-btn ${newStatus == 'P' ? 'status-p' : 'status-a'}`;
+    
+    // Send to Server
+    await apiCall({ 
+      action: "toggleAttendance", 
+      teacherName: currentUser.name, 
+      roll: roll, 
+      colIndex: colIndex, 
+      status: newStatus 
     });
-    nav('view-teacher-dash');
-  }
-
-  async function modAtt(roll, act) {
-    const res = await apiCall({ action: "modifyAttendance", roll: roll, subject: currentTeacherSubject, act: act });
-    if(res.success) document.getElementById('att-' + roll).innerText = res.newVal;
-  }
-  function filterRows() {
-    const term = document.getElementById('search').value.toLowerCase();
-    document.querySelectorAll('.t-row').forEach(row => { row.style.display = row.innerText.toLowerCase().includes(term) ? '' : 'none'; });
   }
 </script>
+
 </body>
 </html>
