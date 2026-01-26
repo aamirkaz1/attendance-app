@@ -169,8 +169,12 @@
     let runningTotal = 0;
     
     res.history.forEach((h) => {
-      const color = h.status == 'P' ? 'green' : 'red';
-      tbody.innerHTML += `<tr><td>${h.date}</td><td style="color:${color}; font-weight:bold;">${h.status}</td></tr>`;
+      // --- CHANGED LOGIC HERE FOR COLORS ---
+      const color = h.status == 'P' ? '#28a745' : '#dc3545'; // Green for P, Red for A
+      tbody.innerHTML += `<tr>
+          <td>${h.date}</td>
+          <td style="color:${color}; font-weight:bold;">${h.status}</td>
+      </tr>`;
       
       labels.push(h.date.split('_')[1] || h.date); 
       if(h.status == 'P') runningTotal++;
