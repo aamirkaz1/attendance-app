@@ -580,9 +580,181 @@
 
     .history-scroll table { width: 100%; }
     .history-scroll th { position: sticky; top: 0; z-index: 1; }
+
+    /* ====== LOADER OVERLAY ====== */
+    #loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 18, 20, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #loader-overlay.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* The three bouncing emoji dots */
+    .loader-emojis {
+      display: flex;
+      gap: 14px;
+      align-items: flex-end;
+      height: 64px;
+      margin-bottom: 24px;
+    }
+
+    .loader-emoji {
+      font-size: 2.2rem;
+      line-height: 1;
+      animation: emoji-bounce 1.1s ease-in-out infinite;
+      opacity: 0;
+      transform: translateY(0px) scale(0.7);
+      filter: drop-shadow(0 0 12px rgba(88,101,242,0.5));
+    }
+
+    .loader-emoji:nth-child(1) { animation-delay: 0s;    }
+    .loader-emoji:nth-child(2) { animation-delay: 0.18s; }
+    .loader-emoji:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes emoji-bounce {
+      0%   { opacity: 0;   transform: translateY(0px)   scale(0.7); }
+      15%  { opacity: 1;   transform: translateY(-22px) scale(1.15); }
+      35%  { opacity: 1;   transform: translateY(0px)   scale(0.95); }
+      50%  { opacity: 1;   transform: translateY(-10px) scale(1.05); }
+      65%  { opacity: 1;   transform: translateY(0px)   scale(1);    }
+      85%  { opacity: 0.6; transform: translateY(0px)   scale(0.85); }
+      100% { opacity: 0;   transform: translateY(0px)   scale(0.7);  }
+    }
+
+    /* Animated text */
+    .loader-text {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+      text-align: center;
+      min-height: 20px;
+      animation: text-pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes text-pulse {
+      0%, 100% { opacity: 0.5; }
+      50%       { opacity: 1;   }
+    }
+
+    /* Thin progress bar at top */
+    .loader-bar-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: rgba(88,101,242,0.15);
+      z-index: 10000;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    #loader-overlay.visible ~ .loader-bar-track,
+    .loader-bar-track.visible {
+      opacity: 1;
+    }
+
+    .loader-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #5865f2, #7289da, #5865f2);
+      background-size: 200% 100%;
+      border-radius: 0 2px 2px 0;
+      animation: bar-shimmer 1.4s linear infinite;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes bar-shimmer {
+      0%   { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+
+    /* Modal-specific mini loader (inside modal body) */
+    .modal-loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+      gap: 16px;
+      grid-column: 1 / -1;
+    }
+
+    .modal-loader-emojis {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      height: 52px;
+    }
+
+    .modal-loader-emojis .loader-emoji {
+      font-size: 1.7rem;
+      animation: emoji-bounce 1.1s ease-in-out infinite;
+      opacity: 0;
+    }
+
+    .modal-loader-emojis .loader-emoji:nth-child(1) { animation-delay: 0s; }
+    .modal-loader-emojis .loader-emoji:nth-child(2) { animation-delay: 0.18s; }
+    .modal-loader-emojis .loader-emoji:nth-child(3) { animation-delay: 0.36s; }
+
+    .modal-loader-text {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      animation: text-pulse 1.8s ease-in-out infinite;
+    }
+
+    /* Button loading state */
+    .btn-primary.loading {
+      opacity: 0.7;
+      pointer-events: none;
+      position: relative;
+    }
+    .btn-primary.loading::after {
+      content: '';
+      position: absolute;
+      right: 14px; top: 50%;
+      transform: translateY(-50%);
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: translateY(-50%) rotate(360deg); }
+    }
   </style>
 </head>
 <body>
+
+<!-- ====== LOADER OVERLAY ====== -->
+<div id="loader-overlay">
+  <div class="loader-emojis">
+    <span class="loader-emoji">🎓</span>
+    <span class="loader-emoji">🏫</span>
+    <span class="loader-emoji">📝</span>
+  </div>
+  <div class="loader-text" id="loader-text">Signing you in...</div>
+</div>
+<div class="loader-bar-track" id="loader-bar-track">
+  <div class="loader-bar-fill" id="loader-bar-fill"></div>
+</div>
 
 <!-- LANDING -->
 <div id="view-landing">
@@ -727,7 +899,7 @@
       <h2 id="m-subject">Attendance History</h2>
       <button class="btn-sm danger" onclick="closeModal()">✕ Close</button>
     </div>
-    <div class="modal-body">
+    <div class="modal-body" id="modal-body">
       <div class="chart-panel">
         <canvas id="attChart"></canvas>
       </div>
@@ -750,7 +922,108 @@
   const SERVER_URL = "/api";
   let currentUser = {};
   let attChartInstance = null;
+  let loaderBarTimer = null;
 
+  /* ============================================================
+     LOADER SYSTEM
+  ============================================================ */
+  const loaderMessages = {
+    studentLogin:  ["Checking your roll number...", "Fetching your subjects...", "Almost there..."],
+    teacherLogin:  ["Verifying credentials...", "Loading your class...", "Setting up dashboard..."],
+    subjectDetail: ["Fetching attendance records...", "Crunching the numbers...", "Building your report..."],
+  };
+
+  function showLoader(type) {
+    const overlay = document.getElementById('loader-overlay');
+    const barTrack = document.getElementById('loader-bar-track');
+    const barFill  = document.getElementById('loader-bar-fill');
+    const textEl   = document.getElementById('loader-text');
+
+    const msgs = loaderMessages[type] || ["Loading..."];
+    let msgIdx = 0;
+    textEl.textContent = msgs[msgIdx];
+
+    // Cycle through messages
+    loaderBarTimer = setInterval(() => {
+      msgIdx = (msgIdx + 1) % msgs.length;
+      textEl.style.opacity = '0';
+      setTimeout(() => {
+        textEl.textContent = msgs[msgIdx];
+        textEl.style.opacity = '';
+      }, 200);
+    }, 900);
+
+    // Show overlay
+    overlay.classList.add('visible');
+    barTrack.classList.add('visible');
+
+    // Animate bar: 0 → 80% while loading (never reaches 100 until hideLoader)
+    barFill.style.width = '0%';
+    setTimeout(() => { barFill.style.width = '45%'; }, 50);
+    setTimeout(() => { barFill.style.width = '72%'; }, 600);
+  }
+
+  function hideLoader() {
+    const overlay = document.getElementById('loader-overlay');
+    const barTrack = document.getElementById('loader-bar-track');
+    const barFill  = document.getElementById('loader-bar-fill');
+
+    clearInterval(loaderBarTimer);
+
+    // Shoot bar to 100%, then fade everything out
+    barFill.style.transition = 'width 0.25s cubic-bezier(0.4,0,0.2,1)';
+    barFill.style.width = '100%';
+
+    setTimeout(() => {
+      overlay.classList.remove('visible');
+      barTrack.classList.remove('visible');
+      setTimeout(() => {
+        barFill.style.width = '0%';
+        barFill.style.transition = '';
+      }, 300);
+    }, 280);
+  }
+
+  /* Mini loader inside modal */
+  function showModalLoader(subjectName) {
+    const body = document.getElementById('modal-body');
+    body.innerHTML = `
+      <div class="modal-loader">
+        <div class="modal-loader-emojis">
+          <span class="loader-emoji">🎓</span>
+          <span class="loader-emoji">🏫</span>
+          <span class="loader-emoji">📝</span>
+        </div>
+        <div class="modal-loader-text">Loading ${subjectName} history...</div>
+      </div>`;
+  }
+
+  function hideModalLoader() {
+    const body = document.getElementById('modal-body');
+    body.innerHTML = `
+      <div class="chart-panel">
+        <canvas id="attChart"></canvas>
+      </div>
+      <div class="history-scroll">
+        <table id="m-table">
+          <thead><tr><th>Date</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>`;
+    // Fade in the restored content
+    body.style.opacity = '0';
+    body.style.transform = 'translateY(8px)';
+    requestAnimationFrame(() => {
+      body.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+      body.style.opacity = '1';
+      body.style.transform = 'translateY(0)';
+    });
+    setTimeout(() => { body.style.transition = ''; }, 350);
+  }
+
+  /* ============================================================
+     NAVIGATION
+  ============================================================ */
   function nav(viewId) {
     document.querySelectorAll('[id^="view-"]').forEach(el => el.classList.add('hidden'));
     document.getElementById(viewId).classList.remove('hidden');
@@ -774,57 +1047,86 @@
     return name ? name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() : '?';
   }
 
-  // --- STUDENT ---
+  /* ============================================================
+     STUDENT LOGIN
+  ============================================================ */
   async function apiLoginStudent() {
     const name = document.getElementById('s-name').value.trim();
     const roll = document.getElementById('s-roll').value.trim();
     if (!name || !roll) return alert("Please fill in all fields.");
 
-    const res = await apiCall({ action: "studentLogin", name, roll });
+    const btn = document.querySelector('#view-student-login .btn-primary');
+    btn.classList.add('loading');
+    btn.textContent = 'Signing in...';
+    showLoader('studentLogin');
 
-    if (res.success) {
-      currentUser = { name, roll };
-      document.getElementById('s-avatar').textContent = initials(name);
-      document.getElementById('s-sidebar-name').textContent = name;
+    try {
+      const res = await apiCall({ action: "studentLogin", name, roll });
 
-      const sideLinks = document.getElementById('s-sidebar-links');
-      sideLinks.innerHTML = '';
-      res.subjects.forEach(sub => {
-        const link = document.createElement('div');
-        link.className = 'sidebar-link';
-        link.innerHTML = `<span class="sidebar-link-hash">#</span><span class="sidebar-link-label">${sub.subject}</span>`;
-        link.onclick = () => openStudentDetails(sub.teacher, sub.subject);
-        sideLinks.appendChild(link);
-      });
+      if (res.success) {
+        currentUser = { name, roll };
+        document.getElementById('s-avatar').textContent = initials(name);
+        document.getElementById('s-sidebar-name').textContent = name;
 
-      const container = document.getElementById('s-cards');
-      container.innerHTML = '';
-      res.subjects.forEach(sub => {
-        const color = getAccent(sub.percent);
-        const card = document.createElement('div');
-        card.className = 'subject-card';
-        card.style.setProperty('--card-accent', color);
-        card.innerHTML = `
-          <div class="card-teacher">${sub.teacher}</div>
-          <div class="card-subject">${sub.subject}</div>
-          <div class="card-percent" style="color:${color}">${sub.percent}%</div>
-          <div class="card-fraction">${sub.attended} of ${sub.total} classes</div>
-          <div class="percent-bar"><div class="percent-fill" style="width:${Math.min(sub.percent,100)}%;background:${color}"></div></div>`;
-        card.onclick = () => openStudentDetails(sub.teacher, sub.subject);
-        container.appendChild(card);
-      });
+        const sideLinks = document.getElementById('s-sidebar-links');
+        sideLinks.innerHTML = '';
+        res.subjects.forEach(sub => {
+          const link = document.createElement('div');
+          link.className = 'sidebar-link';
+          link.innerHTML = `<span class="sidebar-link-hash">#</span><span class="sidebar-link-label">${sub.subject}</span>`;
+          link.onclick = () => openStudentDetails(sub.teacher, sub.subject);
+          sideLinks.appendChild(link);
+        });
 
-      nav('view-student-dash');
-    } else {
-      alert("Login Failed: Check Name/Roll");
+        const container = document.getElementById('s-cards');
+        container.innerHTML = '';
+        res.subjects.forEach(sub => {
+          const color = getAccent(sub.percent);
+          const card = document.createElement('div');
+          card.className = 'subject-card';
+          card.style.setProperty('--card-accent', color);
+          card.innerHTML = `
+            <div class="card-teacher">${sub.teacher}</div>
+            <div class="card-subject">${sub.subject}</div>
+            <div class="card-percent" style="color:${color}">${sub.percent}%</div>
+            <div class="card-fraction">${sub.attended} of ${sub.total} classes</div>
+            <div class="percent-bar"><div class="percent-fill" style="width:${Math.min(sub.percent,100)}%;background:${color}"></div></div>`;
+          card.onclick = () => openStudentDetails(sub.teacher, sub.subject);
+          container.appendChild(card);
+        });
+
+        hideLoader();
+        setTimeout(() => nav('view-student-dash'), 320);
+      } else {
+        hideLoader();
+        alert("Login Failed: Check Name/Roll");
+      }
+    } catch(e) {
+      hideLoader();
+      alert("Network error. Please try again.");
+    } finally {
+      btn.classList.remove('loading');
+      btn.textContent = 'Continue →';
     }
   }
 
+  /* ============================================================
+     SUBJECT DETAIL MODAL
+  ============================================================ */
   async function openStudentDetails(teacherName, subject) {
+    // Show modal immediately with loader inside
     document.getElementById('modal-details').classList.remove('hidden');
     document.getElementById('m-subject').textContent = `${subject} — History`;
+    showModalLoader(subject);
 
     const res = await apiCall({ action: "getStudentSubjectDetails", roll: currentUser.roll, teacherName });
+
+    // Swap loader out, animate content in
+    hideModalLoader();
+
+    // Wait one frame for DOM to settle after hideModalLoader rebuild
+    await new Promise(r => setTimeout(r, 30));
+
     const tbody = document.querySelector('#m-table tbody');
     tbody.innerHTML = '';
     let labels = [], dataPoints = [], runningTotal = 0;
@@ -876,6 +1178,7 @@
         }]
       },
       options: {
+        animation: { duration: 600, easing: 'easeOutQuart' },
         plugins: {
           legend: { labels: { color: '#b5bac1', font: { family: 'Manrope', weight: '600', size: 11 } } },
         },
@@ -887,22 +1190,40 @@
     });
   }
 
-  // --- TEACHER ---
+  /* ============================================================
+     TEACHER LOGIN
+  ============================================================ */
   async function apiLoginTeacher() {
     const email = document.getElementById('t-email').value;
-    const pass = document.getElementById('t-pass').value;
-    const res = await apiCall({ action: "teacherLogin", email, pass });
+    const pass  = document.getElementById('t-pass').value;
 
-    if (res.success) {
-      currentUser = res;
-      document.getElementById('t-avatar').textContent = initials(res.name);
-      document.getElementById('t-sidebar-name').textContent = res.name;
-      document.getElementById('t-sidebar-sub').innerHTML = `<span style="font-size:0.75rem;padding:3px 10px;border-radius:4px;background:rgba(88,101,242,0.2);color:#5865f2;font-weight:700">${res.subject}</span>`;
-      document.getElementById('t-welcome-bar').textContent = `${res.subject} — Attendance`;
-      loadTeacherTable();
-      nav('view-teacher-dash');
-    } else {
-      alert("Invalid Credentials");
+    const btn = document.querySelector('#view-teacher-login .btn-primary');
+    btn.classList.add('loading');
+    btn.textContent = 'Signing in...';
+    showLoader('teacherLogin');
+
+    try {
+      const res = await apiCall({ action: "teacherLogin", email, pass });
+
+      if (res.success) {
+        currentUser = res;
+        document.getElementById('t-avatar').textContent = initials(res.name);
+        document.getElementById('t-sidebar-name').textContent = res.name;
+        document.getElementById('t-sidebar-sub').innerHTML = `<span style="font-size:0.75rem;padding:3px 10px;border-radius:4px;background:rgba(88,101,242,0.2);color:#5865f2;font-weight:700">${res.subject}</span>`;
+        document.getElementById('t-welcome-bar').textContent = `${res.subject} — Attendance`;
+        await loadTeacherTable();
+        hideLoader();
+        setTimeout(() => nav('view-teacher-dash'), 320);
+      } else {
+        hideLoader();
+        alert("Invalid Credentials");
+      }
+    } catch(e) {
+      hideLoader();
+      alert("Network error. Please try again.");
+    } finally {
+      btn.classList.remove('loading');
+      btn.textContent = 'Sign In →';
     }
   }
 
